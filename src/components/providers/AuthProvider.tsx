@@ -17,7 +17,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null)
   const [loading, setLoading] = useState(true)
 
+  // BYPASS AUTH FOR DEVELOPMENT - Set NEXT_PUBLIC_BYPASS_AUTH=true in .env.local
+  const BYPASS_AUTH = process.env.NEXT_PUBLIC_BYPASS_AUTH === 'true'
+
   useEffect(() => {
+    if (BYPASS_AUTH) {
+      // Mock user for development
+      const mockUser: AppUser = {
+        id: 'mock-user-id',
+        email: 'demo@example.com',
+        role: 'admin',
+        profile: {
+          first_name: 'Demo',
+          last_name: 'User',
+          organization: 'CERT-Army',
+          phone: '+1234567890'
+        },
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }
+      setUser(mockUser)
+      setLoading(false)
+      return
+    }
+
     // Get initial session
     const getInitialSession = async () => {
       const { data: { session } } = await supabase.auth.getSession()

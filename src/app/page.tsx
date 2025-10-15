@@ -10,11 +10,15 @@ export default function Home() {
   const { user, loading } = useAuth()
   const router = useRouter()
 
+  // BYPASS AUTH FOR DEVELOPMENT - Set NEXT_PUBLIC_BYPASS_AUTH=true in .env.local
+  const BYPASS_AUTH = process.env.NEXT_PUBLIC_BYPASS_AUTH === 'true'
+
   useEffect(() => {
-    if (!loading && !user) {
+    // Skip auth redirect when bypassing auth
+    if (!BYPASS_AUTH && !loading && !user) {
       router.push('/auth/login')
     }
-  }, [user, loading, router])
+  }, [user, loading, router, BYPASS_AUTH])
 
   if (loading) {
     return (
@@ -24,7 +28,8 @@ export default function Home() {
     )
   }
 
-  if (!user) {
+  // Skip login page when bypassing auth
+  if (!BYPASS_AUTH && !user) {
     return <LoginPage />
   }
 

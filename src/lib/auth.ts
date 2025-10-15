@@ -19,6 +19,26 @@ export interface User {
 }
 
 export async function getCurrentUser(): Promise<User | null> {
+  // BYPASS AUTH FOR DEVELOPMENT - Set NEXT_PUBLIC_BYPASS_AUTH=true in .env.local
+  const BYPASS_AUTH = process.env.NEXT_PUBLIC_BYPASS_AUTH === 'true'
+
+  if (BYPASS_AUTH) {
+    // Return mock user for development
+    return {
+      id: 'mock-user-id',
+      email: 'demo@example.com',
+      role: 'admin',
+      profile: {
+        first_name: 'Demo',
+        last_name: 'User',
+        organization: 'CERT-Army',
+        phone: '+1234567890'
+      },
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    }
+  }
+
   const supabase = createServerSupabaseClient()
   
   try {
@@ -112,6 +132,26 @@ export function canViewAuditLogs(user: User | null): boolean {
 
 // Middleware helper for API routes
 export async function validateApiAuth(request: NextRequest): Promise<User> {
+  // BYPASS AUTH FOR DEVELOPMENT - Set NEXT_PUBLIC_BYPASS_AUTH=true in .env.local
+  const BYPASS_AUTH = process.env.NEXT_PUBLIC_BYPASS_AUTH === 'true'
+
+  if (BYPASS_AUTH) {
+    // Return mock user for development
+    return {
+      id: 'mock-user-id',
+      email: 'demo@example.com',
+      role: 'admin',
+      profile: {
+        first_name: 'Demo',
+        last_name: 'User',
+        organization: 'CERT-Army',
+        phone: '+1234567890'
+      },
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    }
+  }
+
   const supabase = createServerSupabaseClient()
   
   try {
